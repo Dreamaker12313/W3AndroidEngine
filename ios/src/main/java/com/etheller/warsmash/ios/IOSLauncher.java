@@ -1,45 +1,67 @@
 package com.etheller.warsmash.ios;
 
-import org.robovm.apple.coregraphics.CGRect;
+import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.backends.iosrobovm.IOSApplication;
+import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+
 import org.robovm.apple.foundation.NSAutoreleasePool;
-import org.robovm.apple.uikit.NSTextAlignment;
 import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIApplicationDelegateAdapter;
 import org.robovm.apple.uikit.UIApplicationLaunchOptions;
-import org.robovm.apple.uikit.UIColor;
-import org.robovm.apple.uikit.UIFont;
-import org.robovm.apple.uikit.UILabel;
-import org.robovm.apple.uikit.UIScreen;
-import org.robovm.apple.uikit.UIViewController;
-import org.robovm.apple.uikit.UIWindow;
 
-/** Bootstrap of the iOS app: the engine starts once the window exists. */
+/** Bootstrap of the iOS app: the UI window, then the engine inside a libGDX view. */
 public class IOSLauncher extends UIApplicationDelegateAdapter {
-	private UIWindow window;
+	private IOSApplication application;
 
 	@Override
-	public boolean didFinishLaunching(final UIApplication application, final UIApplicationLaunchOptions options) {
-		final CGRect bounds = UIScreen.getMainScreen().getBounds();
-		this.window = new UIWindow(bounds);
-		final UIViewController controller = new UIViewController();
-		controller.getView().setBackgroundColor(UIColor.black());
-
-		final UILabel label = new UILabel(new CGRect(20, 200, bounds.getWidth() - 40, 120));
-		label.setText("Warsmash iOS\nbuild pipeline online");
-		label.setNumberOfLines(0);
-		label.setTextColor(UIColor.white());
-		label.setTextAlignment(NSTextAlignment.Center);
-		label.setFont(UIFont.getSystemFont(22));
-		controller.getView().addSubview(label);
-
-		this.window.setRootViewController(controller);
-		this.window.makeKeyAndVisible();
+	public boolean didFinishLaunching(final UIApplication uiApplication, final UIApplicationLaunchOptions options) {
+		final IOSApplicationConfiguration config = new IOSApplicationConfiguration();
+		config.orientationLandscape = true;
+		config.orientationPortrait = false;
+		config.useAccelerometer = false;
+		config.useCompass = false;
+		config.useGL30 = true;
+		config.statusBarVisible = false;
+		config.hideHomeIndicator = true;
+		this.application = new IOSApplication(new BootScreen(), config);
 		return true;
 	}
 
 	public static void main(final String[] argv) {
 		final NSAutoreleasePool pool = new NSAutoreleasePool();
-		UIApplication.main(argv, UIApplication.class, IOSLauncher.class);
+		UIApplication.main(argv, IOSLauncher.class);
 		pool.close();
+	}
+
+	/** Stands in for the engine until the port is complete: proves the backing GL and audio stack starts. */
+	static class BootScreen extends ApplicationAdapter {
+		private SpriteBatch batch;
+		private BitmapFont font;
+
+		@Override
+		public void create() {
+			this.batch = new SpriteBatch();
+			this.font = new BitmapFont();
+		}
+
+		@Override
+		public void render() {
+			Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
+			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+			this.batch.begin();
+			this.font.draw(this.batch, "Warsmash iOS: libGDX backend running " + Gdx.graphics.getWidth() + "x"
+					+ Gdx.graphics.getHeight(), 40f, Gdx.graphics.getHeight() - 40f);
+			this.batch.end();
+		}
+
+		@Override
+		public void dispose() {
+			this.batch.dispose();
+			this.font.dispose();
+		}
 	}
 }

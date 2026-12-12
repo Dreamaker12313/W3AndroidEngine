@@ -8,12 +8,15 @@ java {
 }
 
 dependencies {
+    implementation project(":core")
+    implementation project(":lua")
+    implementation "com.badlogicgames.gdx:gdx-backend-robovm:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-ios"
+    implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-ios"
     implementation "com.mobidevelop.robovm:robovm-rt:${roboVMVersion}"
-    implementation "com.mobidevelop.robovm:robovm-objc:${roboVMVersion}"
     implementation "com.mobidevelop.robovm:robovm-cocoatouch:${roboVMVersion}"
 }
 
 robovm {
-    // No signing identity: the archive step then leaves the app unsigned for CI.
     archs = "arm64"
 }

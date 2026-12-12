@@ -10,7 +10,13 @@ buildscript {
     }
     dependencies {
         classpath "com.android.tools.build:gradle:9.5.1"
-        classpath "com.mobidevelop.robovm:robovm-gradle-plugin:3.0.2"
+        classpath "com.mobidevelop.robovm:robovm-gradle-plugin:2.3.24"
+    }
+}
+
+subprojects {
+    tasks.withType(JavaCompile).configureEach {
+        options.release = 11
     }
 }
 
@@ -29,7 +35,7 @@ allprojects {
         commonsIoVersion = '2.22.0'
         // An exact version: the game data packer changes what the launcher writes, so a build names the one it ships.
         w3packerVersion = 'w3-packer-0.2.1'
-        roboVMVersion = '3.0.2'
+        roboVMVersion = '2.3.24'
     }
 
     repositories {

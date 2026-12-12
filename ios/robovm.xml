@@ -8,7 +8,7 @@
   <mainClass>com.etheller.warsmash.ios.IOSLauncher</mainClass>
   <frameworks>
     <framework>UIKit</framework>
-    <framework>Foundation</framework>
+    <framework>GLKit</framework>
     <framework>OpenGLES</framework>
     <framework>QuartzCore</framework>
     <framework>CoreGraphics</framework>
