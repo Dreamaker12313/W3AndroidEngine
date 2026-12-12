@@ -34,7 +34,8 @@ jobs:
 
       - name: Build IPA
         run: |
-          ./gradlew --no-daemon :ios:robovmArchive -Probovm.archs=arm64 --stacktrace
+          ./gradlew --no-daemon :ios:robovmArchive -Probovm.archs=arm64 \
+            -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m" --stacktrace
 
       - name: Collect outputs
         if: always()
