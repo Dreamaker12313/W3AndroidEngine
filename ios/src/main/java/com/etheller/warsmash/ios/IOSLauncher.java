@@ -4,13 +4,13 @@ import java.io.File;
 import java.io.InputStream;
 import java.nio.IntBuffer;
 
-import com.badlogic.gdx.ApplicationAdapter;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
 import com.badlogic.gdx.backends.iosrobovm.IOSApplication;
 import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.BufferUtils;
 import com.badlogic.gdx.utils.TimeUtils;
@@ -215,7 +215,7 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 	}
 
 	/** Draws a few lines of text: what is missing, or what failed before the engine took the screen. */
-	static class MessageScreen extends ApplicationAdapter {
+	static class MessageScreen implements Screen {
 		private final String text;
 		private SpriteBatch batch;
 		private BitmapFont font;
@@ -225,14 +225,14 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		}
 
 		@Override
-		public void create() {
+		public void show() {
 			this.batch = new SpriteBatch();
 			this.font = new BitmapFont();
 			this.font.getData().setScale(2f);
 		}
 
 		@Override
-		public void render() {
+		public void render(final float delta) {
 			Gdx.gl.glClearColor(0f, 0f, 0f, 1f);
 			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 			this.batch.begin();
@@ -241,9 +241,29 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		}
 
 		@Override
+		public void resize(final int width, final int height) {
+		}
+
+		@Override
+		public void pause() {
+		}
+
+		@Override
+		public void resume() {
+		}
+
+		@Override
+		public void hide() {
+		}
+
+		@Override
 		public void dispose() {
-			this.batch.dispose();
-			this.font.dispose();
+			if (this.batch != null) {
+				this.batch.dispose();
+			}
+			if (this.font != null) {
+				this.font.dispose();
+			}
 		}
 	}
 }
