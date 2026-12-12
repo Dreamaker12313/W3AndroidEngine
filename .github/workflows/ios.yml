@@ -35,7 +35,7 @@ jobs:
       - name: Build IPA
         continue-on-error: true
         run: |
-          ./gradlew --no-daemon :ios:robovmInstall -Probovm.archs=arm64 \
+          ./gradlew --no-daemon :ios:robovmArchive -Probovm.archs=arm64 \
             -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m" --stacktrace
 
       - name: Package unsigned IPA
