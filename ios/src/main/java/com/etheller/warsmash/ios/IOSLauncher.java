@@ -46,6 +46,14 @@ import org.robovm.apple.foundation.NSFileManager;
 import org.robovm.apple.foundation.NSURL;
 import org.robovm.apple.foundation.NSSearchPathDirectory;
 import org.robovm.apple.foundation.NSSearchPathDomainMask;
+import org.robovm.apple.coregraphics.CGRect;
+import org.robovm.apple.uikit.NSTextAlignment;
+import org.robovm.apple.uikit.UIColor;
+import org.robovm.apple.uikit.UIFont;
+import org.robovm.apple.uikit.UILabel;
+import org.robovm.apple.uikit.UIScreen;
+import org.robovm.apple.uikit.UIViewController;
+import org.robovm.apple.uikit.UIWindow;
 import org.robovm.apple.uikit.UIApplication;
 import org.robovm.apple.uikit.UIApplicationDelegateAdapter;
 import org.robovm.apple.uikit.UIApplicationLaunchOptions;
@@ -62,6 +70,9 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 
 	@Override
 	public boolean didFinishLaunching(final UIApplication uiApplication, final UIApplicationLaunchOptions options) {
+		bootLog("didFinishLaunching");
+		installCrashLogger();
+		showSplash();
 		final IOSApplicationConfiguration config = new IOSApplicationConfiguration();
 		config.orientationLandscape = true;
 		config.orientationPortrait = false;
@@ -71,9 +82,63 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		config.statusBarVisible = false;
 		config.hideHomeIndicator = true;
 		final WarsmashGdxMultiScreenGame game = new WarsmashGdxMultiScreenGame();
-		this.application = new IOSApplication(game, config);
+		try {
+			this.application = new IOSApplication(game, config);
+			bootLog("IOSApplication created");
+		}
+		catch (final Throwable error) {
+			bootLog("IOSApplication failed: " + error);
+			error.printStackTrace();
+			throw error;
+		}
 		Gdx.app.postRunnable(() -> startEngine(game));
 		return true;
+	}
+
+	/** A red window with a label before the GL view exists, so a black screen says where the app stopped. */
+	private static void showSplash() {
+		try {
+			final UIWindow window = new UIWindow(UIScreen.getMainScreen().getBounds());
+			final UIViewController controller = new UIViewController();
+			controller.getView().setBackgroundColor(UIColor.red());
+			final UILabel label = new UILabel(new CGRect(0, 0, window.getBounds().getWidth(), 200));
+			label.setText("Warsmash starting");
+			label.setTextColor(UIColor.white());
+			label.setTextAlignment(NSTextAlignment.Center);
+			label.setFont(UIFont.getSystemFont(28));
+			controller.getView().addSubview(label);
+			window.setRootViewController(controller);
+			window.makeKeyAndVisible();
+		}
+		catch (final Throwable error) {
+			bootLog("splash failed: " + error);
+		}
+	}
+
+	private static void bootLog(final String line) {
+		try {
+			final java.io.FileOutputStream out = new java.io.FileOutputStream(
+					new File(documentsDirectory(), "boot.log"), true);
+			out.write((System.currentTimeMillis() + " " + line + "\n").getBytes("UTF-8"));
+			out.close();
+		}
+		catch (final Throwable ignored) {
+			// Nothing to do before there is a file system to write to.
+		}
+	}
+
+	private static void installCrashLogger() {
+		try {
+			Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+				bootLog("uncaught in " + thread.getName() + ": " + error);
+				final StringWriter text = new StringWriter();
+				error.printStackTrace(new PrintWriter(text));
+				bootLog(text.toString());
+			});
+		}
+		catch (final Throwable ignored) {
+			// The stock handler stays.
+		}
 	}
 
 	private void startEngine(final WarsmashGdxMultiScreenGame game) {
@@ -82,10 +147,13 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 			redirectLogsTo(documents);
 			final File data = new File(documents, DATA_FOLDER);
 			final DataTable warsmashIni = loadIni();
+			bootLog("ini loaded");
 			pointDataSourcesAt(warsmashIni, data, engineResourcesDirectory());
 			WarsmashConstants.loadConstants(warsmashIni.get("Emulator"), warsmashIni);
+			bootLog("constants loaded");
 			installTouchInput(warsmashIni);
 			loadExtensions();
+			bootLog("extensions installed");
 			if (!data.isDirectory()) {
 				game.setScreen(new MessageScreen("Copy the game data into\n"
 						+ data.getAbsolutePath() + "\nthrough the Files app, then start the app again."));
