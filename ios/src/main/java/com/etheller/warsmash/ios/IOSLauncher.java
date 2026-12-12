@@ -33,7 +33,7 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 
 	public static void main(final String[] argv) {
 		final NSAutoreleasePool pool = new NSAutoreleasePool();
-		UIApplication.main(argv, IOSLauncher.class);
+		UIApplication.main(argv, UIApplication.class, IOSLauncher.class);
 		pool.close();
 	}
 
