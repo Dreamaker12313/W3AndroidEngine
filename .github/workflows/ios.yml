@@ -64,6 +64,8 @@ jobs:
                 ldid -S "$bin" && echo "LDID_OK $bin" || echo "LDID_FAIL $bin"
               fi
             done
+            # ldid leaves the Info.plist hash slot empty, and third-party signers read that as a modified plist.
+            python3 ios/patch-plist-hash.py "$APP"
             codesign -dv "$APP/Warsmash" 2>&1 | head -10 || true
             rm -rf ipa && mkdir -p ipa/Payload
             sudo -n cp -R "$APP" ipa/Payload/ || cp -R "$APP" ipa/Payload/
