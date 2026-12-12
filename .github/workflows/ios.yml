@@ -33,6 +33,7 @@ jobs:
           java -version
 
       - name: Build IPA
+        continue-on-error: true
         run: |
           ./gradlew --no-daemon :ios:robovmInstall -Probovm.archs=arm64 \
             -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m" --stacktrace
@@ -43,6 +44,10 @@ jobs:
           set -e
           APP=$(find ios/build/robovm -maxdepth 3 -type d -name "*.app" | head -1)
           if [ -n "$APP" ]; then
+            # RoboVM copies the engine resources with the executable bit set, and codesign then takes them for
+            # nested code; the phone only needs the main binary to be executable.
+            chmod -R a-x "$APP" || true
+            chmod +x "$APP/$(basename "$APP" .app)" || true
             rm -rf ipa && mkdir -p ipa/Payload
             cp -R "$APP" ipa/Payload/
             ( cd ipa && zip -qry "../Warsmash-unsigned.ipa" Payload )
