@@ -1,4 +1,5 @@
 // iOS target, built with RoboVM (MobiVM) on a macOS runner.
+apply plugin: "java"
 apply plugin: "robovm"
 
 java {
