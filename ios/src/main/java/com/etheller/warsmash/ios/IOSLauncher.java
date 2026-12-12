@@ -62,17 +62,20 @@ import org.robovm.apple.uikit.UIApplicationLaunchOptions;
  * iOS host of the engine. The launcher the other platforms use is built from their own views, so this one keeps to
  * what the game needs: a game data folder in the app's Documents directory and the engine's menu on top of it.
  */
-public class IOSLauncher extends UIApplicationDelegateAdapter {
+public class IOSLauncher extends IOSApplication.Delegate {
 	/** The folder the player copies an unpacked Warcraft III install into, through the Files app. */
 	static final String DATA_FOLDER = "W3Data";
 
-	private IOSApplication application;
+	private WarsmashGdxMultiScreenGame game;
 
+	/**
+	 * libGDX starts the graphics, the window and the render loop from the application it returns here, so the engine is
+	 * started from the game's own create() rather than from the delegate.
+	 */
 	@Override
-	public boolean didFinishLaunching(final UIApplication uiApplication, final UIApplicationLaunchOptions options) {
-		bootLog("didFinishLaunching");
+	protected IOSApplication createApplication() {
+		bootLog("createApplication");
 		installCrashLogger();
-		showSplash();
 		final IOSApplicationConfiguration config = new IOSApplicationConfiguration();
 		config.orientationLandscape = true;
 		config.orientationPortrait = false;
@@ -81,38 +84,15 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		config.useGL30 = true;
 		config.statusBarVisible = false;
 		config.hideHomeIndicator = true;
-		final WarsmashGdxMultiScreenGame game = new WarsmashGdxMultiScreenGame();
-		try {
-			this.application = new IOSApplication(game, config);
-			bootLog("IOSApplication created");
-		}
-		catch (final Throwable error) {
-			bootLog("IOSApplication failed: " + error);
-			error.printStackTrace();
-			throw error;
-		}
-		Gdx.app.postRunnable(() -> startEngine(game));
-		return true;
-	}
-
-	/** A red window with a label before the GL view exists, so a black screen says where the app stopped. */
-	private static void showSplash() {
-		try {
-			final UIWindow window = new UIWindow(UIScreen.getMainScreen().getBounds());
-			final UIViewController controller = new UIViewController();
-			controller.getView().setBackgroundColor(UIColor.red());
-			final UILabel label = new UILabel(new CGRect(0, 0, window.getBounds().getWidth(), 200));
-			label.setText("Warsmash starting");
-			label.setTextColor(UIColor.white());
-			label.setTextAlignment(NSTextAlignment.Center);
-			label.setFont(UIFont.getSystemFont(28));
-			controller.getView().addSubview(label);
-			window.setRootViewController(controller);
-			window.makeKeyAndVisible();
-		}
-		catch (final Throwable error) {
-			bootLog("splash failed: " + error);
-		}
+		this.game = new WarsmashGdxMultiScreenGame() {
+			@Override
+			public void create() {
+				super.create();
+				bootLog("game created");
+				Gdx.app.postRunnable(() -> startEngine(this));
+			}
+		};
+		return new IOSApplication(this.game, config);
 	}
 
 	private static void bootLog(final String line) {
