@@ -1,11 +1,10 @@
 <config>
-  <executableName>Warsmash</executableName>
+  <executableName>${app.executable}</executableName>
+  <mainClass>${app.mainclass}</mainClass>
   <os>ios</os>
-  <arch>arm64</arch>
-  <appName>Warsmash</appName>
-  <appId>com.etheller.warsmash.ios</appId>
-  <version>0.5.359</version>
-  <mainClass>com.etheller.warsmash.ios.IOSLauncher</mainClass>
+  <target>ios</target>
+  <iosInfoPList>Info.plist.xml</iosInfoPList>
+  <treeShaker>conservative</treeShaker>
   <frameworks>
     <framework>UIKit</framework>
     <framework>GLKit</framework>
@@ -20,4 +19,7 @@
     <framework>Security</framework>
     <framework>SystemConfiguration</framework>
   </frameworks>
+  <libs>
+    <lib>z</lib>
+  </libs>
 </config>
