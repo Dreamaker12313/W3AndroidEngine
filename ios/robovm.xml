@@ -34,6 +34,15 @@
     <framework>Security</framework>
     <framework>SystemConfiguration</framework>
   </frameworks>
+  <tools>
+    <linker>
+      <flags>
+        <!-- Room in the Mach-O header for a code signature, which the linker does not leave by itself: without
+             it no signing tool can add one, and the app cannot be side-loaded. -->
+        <flag>-Wl,-headerpad,0x40000</flag>
+      </flags>
+    </linker>
+  </tools>
   <libs>
     <lib>z</lib>
   </libs>

@@ -49,6 +49,10 @@ jobs:
             # The RoboVM build leaves the bundle readable only by whoever signed it; take it back first.
             sudo -n chmod -R u+rwX,go+rX "$APP" || chmod -R u+rwX,go+rX "$APP" || true
             sudo -n chmod +x "$APP/$(basename "$APP" .app)" || chmod +x "$APP/$(basename "$APP" .app)" || true
+            rm -rf "$APP/_CodeSignature"
+            echo "--- ad-hoc signing ---"
+            codesign --force --sign - --timestamp=none "$APP" && echo ADHOC_SIGNED || echo ADHOC_SIGN_FAILED
+            codesign -dvvv "$APP" 2>&1 | head -20 || true
             rm -rf ipa && mkdir -p ipa/Payload
             sudo -n cp -R "$APP" ipa/Payload/ || cp -R "$APP" ipa/Payload/
             sudo -n chown -R "$(id -u)" ipa/Payload || true
