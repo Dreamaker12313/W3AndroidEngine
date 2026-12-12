@@ -3,6 +3,7 @@ package com.etheller.warsmash.ios;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.PrintStream;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.nio.IntBuffer;
@@ -78,6 +79,7 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 	private void startEngine(final WarsmashGdxMultiScreenGame game) {
 		try {
 			final File documents = documentsDirectory();
+			redirectLogsTo(documents);
 			final File data = new File(documents, DATA_FOLDER);
 			final DataTable warsmashIni = loadIni();
 			pointDataSourcesAt(warsmashIni, data, engineResourcesDirectory());
@@ -148,6 +150,19 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		}
 		catch (final Throwable ignored) {
 			// The screen still shows the error.
+		}
+	}
+
+	/** The engine's log, kept beside the data so the player can send it with the Files app. */
+	private static void redirectLogsTo(final File documents) {
+		try {
+			final PrintStream out = new PrintStream(new FileOutputStream(new File(documents, "warsmash.log"), true),
+					true, "UTF-8");
+			System.setOut(out);
+			System.setErr(out);
+		}
+		catch (final Throwable ignored) {
+			// The console still gets everything.
 		}
 	}
 
