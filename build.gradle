@@ -14,12 +14,6 @@ buildscript {
     }
 }
 
-subprojects {
-    tasks.withType(JavaCompile).configureEach {
-        options.release = 11
-    }
-}
-
 allprojects {
     apply plugin: "eclipse"
     apply plugin: "idea"
