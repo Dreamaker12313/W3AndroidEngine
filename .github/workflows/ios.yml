@@ -89,3 +89,50 @@ jobs:
             ios/build/robovm/**/*.app
             ios/build/**/*.log
           if-no-files-found: warn
+
+  mini:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build small app
+        continue-on-error: true
+        run: |
+          ./gradlew --no-daemon :ios-mini:robovmArchive -Probovm.archs=arm64 \
+            -Dorg.gradle.jvmargs="-Xmx2048m" --stacktrace
+
+      - name: Package small IPA
+        if: always()
+        run: |
+          set -e
+          APP=$(find ios-mini/build/robovm -maxdepth 3 -type d -name "*.app" | head -1)
+          echo "APP=$APP"
+          if [ -n "$APP" ]; then
+            chmod -R u+rwX,go+rX "$APP" || true
+            sudo -n chmod -R u+rwX,go+rX "$APP" || true
+            rm -rf "$APP/_CodeSignature"
+            find "$APP" -name Info.plist -exec plutil -convert xml1 {} \; || true
+            brew install ldid >/dev/null 2>&1 || true
+            for bin in "$APP/MiniWarsmash"; do
+              [ -f "$bin" ] && (ldid -S "$bin" && echo LDID_OK || echo LDID_FAIL)
+            done
+            python3 ios/patch-plist-hash.py "$APP" || true
+            rm -rf ipa-mini && mkdir -p ipa-mini/Payload
+            cp -R "$APP" ipa-mini/Payload/
+            ( cd ipa-mini && zip -qry "../MiniWarsmash-unsigned.ipa" Payload )
+            ls -lh MiniWarsmash-unsigned.ipa
+          fi
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mini-ios
+          path: MiniWarsmash-unsigned.ipa
+          if-no-files-found: warn

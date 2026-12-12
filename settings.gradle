@@ -1,4 +1,4 @@
-include 'desktop', 'core', 'server', 'shared', 'fdfparser', 'jassparser', 'android', 'lua', 'ios'
+include 'desktop', 'core', 'server', 'shared', 'fdfparser', 'jassparser', 'android', 'lua', 'ios', 'ios-mini'
 
 // The game data packer is a library of its own, pinned by version in build.gradle. To work against a checkout of it,
 // name the checkout as w3packer.dir in local.properties (never committed) or with -Pw3packer.dir=...; a build without

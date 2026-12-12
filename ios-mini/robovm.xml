@@ -1,0 +1,18 @@
+<config>
+  <executableName>${app.executable}</executableName>
+  <mainClass>${app.mainclass}</mainClass>
+  <os>ios</os>
+  <target>ios</target>
+  <iosInfoPList>Info.plist.xml</iosInfoPList>
+  <frameworks>
+    <framework>UIKit</framework>
+    <framework>Foundation</framework>
+  </frameworks>
+  <tools>
+    <linker>
+      <flags>
+        <flag>-Wl,-headerpad,0x40000</flag>
+      </flags>
+    </linker>
+  </tools>
+</config>
