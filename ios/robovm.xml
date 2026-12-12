@@ -5,7 +5,6 @@
   <target>ios</target>
   <iosInfoPList>Info.plist.xml</iosInfoPList>
   <treeShaker>conservative</treeShaker>
-  <iosSkipSigning>true</iosSkipSigning>
   <frameworks>
     <framework>UIKit</framework>
     <framework>GLKit</framework>

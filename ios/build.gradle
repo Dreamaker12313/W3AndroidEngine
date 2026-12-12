@@ -19,4 +19,6 @@ dependencies {
 
 robovm {
     archs = "arm64"
+    // CI archives the app unsigned; signing needs the player's own certificate.
+    iosSkipSigning = true
 }
