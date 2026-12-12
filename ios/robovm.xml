@@ -1,0 +1,23 @@
+<config>
+  <executableName>Warsmash</executableName>
+  <os>ios</os>
+  <arch>arm64</arch>
+  <appName>Warsmash</appName>
+  <appId>com.etheller.warsmash.ios</appId>
+  <version>0.5.359</version>
+  <mainClass>com.etheller.warsmash.ios.IOSLauncher</mainClass>
+  <frameworks>
+    <framework>UIKit</framework>
+    <framework>Foundation</framework>
+    <framework>OpenGLES</framework>
+    <framework>QuartzCore</framework>
+    <framework>CoreGraphics</framework>
+    <framework>CoreFoundation</framework>
+    <framework>OpenAL</framework>
+    <framework>AVFoundation</framework>
+    <framework>AudioToolbox</framework>
+    <framework>CoreMotion</framework>
+    <framework>Security</framework>
+    <framework>SystemConfiguration</framework>
+  </frameworks>
+</config>

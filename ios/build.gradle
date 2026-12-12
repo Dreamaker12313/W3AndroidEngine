@@ -1,0 +1,17 @@
+// iOS target, built with RoboVM (MobiVM) on a macOS runner.
+apply plugin: "robovm"
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    implementation "com.mobidevelop.robovm:robovm-rt:${roboVMVersion}"
+    implementation "com.mobidevelop.robovm:robovm-cocoatouch:${roboVMVersion}"
+}
+
+robovm {
+    // No signing identity: the archive step then leaves the app unsigned for CI.
+    archs = "arm64"
+}
