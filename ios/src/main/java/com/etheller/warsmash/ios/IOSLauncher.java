@@ -1,8 +1,14 @@
 package com.etheller.warsmash.ios;
 
 import java.io.File;
+import java.io.FileOutputStream;
 import java.io.InputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.nio.IntBuffer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.audio.Sound;
@@ -10,6 +16,7 @@ import com.badlogic.gdx.backends.iosrobovm.IOSApplication;
 import com.badlogic.gdx.backends.iosrobovm.IOSApplicationConfiguration;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.InputAdapter;
 import com.badlogic.gdx.Screen;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.BufferUtils;
@@ -82,11 +89,65 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 						+ data.getAbsolutePath() + "\nthrough the Files app, then start the app again."));
 				return;
 			}
-			game.setScreen(new WarsmashGdxMenuScreen(warsmashIni, game));
+			final List<File> maps = findMaps(documents, data);
+			if (maps.isEmpty()) {
+				game.setScreen(new WarsmashGdxMenuScreen(warsmashIni, game));
+				return;
+			}
+			final WarsmashGdxMultiScreenGame target = game;
+			game.setScreen(new MapPickerScreen(maps, map -> {
+				final WarsmashGdxMenuScreen menu = new WarsmashGdxMenuScreen(warsmashIni, target);
+				target.setScreen(menu);
+				menu.startMap(map.getAbsolutePath());
+			}));
 		}
 		catch (final Throwable error) {
 			error.printStackTrace();
+			writeStartupLog(error);
 			game.setScreen(new MessageScreen("The engine could not start:\n" + error));
+		}
+	}
+
+	/** The maps of the data folder and of a Maps folder next to it, by file name, for the picker. */
+	private static List<File> findMaps(final File documents, final File data) {
+		final List<File> maps = new ArrayList<>();
+		collectMaps(data, maps, 0);
+		collectMaps(new File(documents, "Maps"), maps, 0);
+		maps.sort((a, b) -> a.getName().compareToIgnoreCase(b.getName()));
+		return maps;
+	}
+
+	private static void collectMaps(final File folder, final List<File> into, final int depth) {
+		if ((folder == null) || !folder.isDirectory() || (depth > 3)) {
+			return;
+		}
+		final File[] files = folder.listFiles();
+		if (files == null) {
+			return;
+		}
+		for (final File file : files) {
+			if (file.isDirectory()) {
+				collectMaps(file, into, depth + 1);
+				continue;
+			}
+			final String name = file.getName().toLowerCase(java.util.Locale.ROOT);
+			if (name.endsWith(".w3m") || name.endsWith(".w3x") || name.endsWith(".w3n")) {
+				into.add(file);
+			}
+		}
+	}
+
+	private static void writeStartupLog(final Throwable error) {
+		try {
+			final FileOutputStream out = new FileOutputStream(new File(documentsDirectory(), "warsmash-start.log"),
+					true);
+			final StringWriter text = new StringWriter();
+			error.printStackTrace(new PrintWriter(text));
+			out.write((text.toString() + "\n\n").getBytes("UTF-8"));
+			out.close();
+		}
+		catch (final Throwable ignored) {
+			// The screen still shows the error.
 		}
 	}
 
@@ -212,6 +273,106 @@ public class IOSLauncher extends UIApplicationDelegateAdapter {
 		final NSAutoreleasePool pool = new NSAutoreleasePool();
 		UIApplication.main(argv, UIApplication.class, IOSLauncher.class);
 		pool.close();
+	}
+
+	/** Lists the maps found in the player's folder; the engine's own menu takes over once one is picked. */
+	static class MapPickerScreen extends InputAdapter implements Screen {
+		private static final int ROWS = 9;
+		private final List<File> maps;
+		private final java.util.function.Consumer<File> onPick;
+		private int first;
+		private int downY;
+		private int downFirst;
+		private SpriteBatch batch;
+		private BitmapFont font;
+		private BitmapFont small;
+
+		MapPickerScreen(final List<File> maps, final java.util.function.Consumer<File> onPick) {
+			this.maps = maps;
+			this.onPick = onPick;
+		}
+
+		@Override
+		public void show() {
+			this.batch = new SpriteBatch();
+			this.font = new BitmapFont();
+			this.font.getData().setScale(2.2f);
+			this.small = new BitmapFont();
+			Gdx.input.setInputProcessor(this);
+		}
+
+		@Override
+		public void render(final float delta) {
+			Gdx.gl.glClearColor(0.05f, 0.05f, 0.07f, 1f);
+			Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+			final float height = Gdx.graphics.getHeight();
+			this.batch.begin();
+			this.font.draw(this.batch, "Pick a map", 40f, height - 40f);
+			for (int row = 0; row < ROWS; row++) {
+				final int index = this.first + row;
+				if (index >= this.maps.size()) {
+					break;
+				}
+				this.small.draw(this.batch, (row + 1) + ". " + this.maps.get(index).getName(), 60f,
+						height - 110f - (row * 46f));
+			}
+			this.small.draw(this.batch, (this.first + 1) + "-" + Math.min(this.maps.size(), this.first + ROWS) + " / "
+					+ this.maps.size() + "   drag to scroll", 60f, 50f);
+			this.batch.end();
+		}
+
+		@Override
+		public void resize(final int width, final int height) {
+		}
+
+		@Override
+		public void pause() {
+		}
+
+		@Override
+		public void resume() {
+		}
+
+		@Override
+		public void hide() {
+		}
+
+		@Override
+		public void dispose() {
+			if (this.batch != null) {
+				this.batch.dispose();
+			}
+			if (this.font != null) {
+				this.font.dispose();
+			}
+			if (this.small != null) {
+				this.small.dispose();
+			}
+		}
+
+		@Override
+		public boolean touchDown(final int screenX, final int screenY, final int pointer, final int button) {
+			this.downY = screenY;
+			this.downFirst = this.first;
+			return true;
+		}
+
+		@Override
+		public boolean touchUp(final int screenX, final int screenY, final int pointer, final int button) {
+			final int moved = screenY - this.downY;
+			if (Math.abs(moved) > 40) {
+				final int step = moved / 46;
+				this.first = Math.max(0, Math.min(Math.max(0, this.maps.size() - ROWS), this.downFirst - step));
+				return true;
+			}
+			final float top = Gdx.graphics.getHeight() - 110f;
+			final int row = Math.round((top + 30f - screenY) / 46f);
+			final int index = this.first + row;
+			if ((row >= 0) && (row < ROWS) && (index < this.maps.size())) {
+				this.onPick.accept(this.maps.get(index));
+			}
+			return true;
+		}
 	}
 
 	/** Draws a few lines of text: what is missing, or what failed before the engine took the screen. */
