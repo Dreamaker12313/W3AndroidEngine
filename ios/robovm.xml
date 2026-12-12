@@ -5,6 +5,21 @@
   <target>ios</target>
   <iosInfoPList>Info.plist.xml</iosInfoPList>
   <treeShaker>conservative</treeShaker>
+  <resources>
+    <resource>
+      <directory>../core/assets</directory>
+      <includes>
+        <include>**</include>
+      </includes>
+      <skipPngCrush>true</skipPngCrush>
+    </resource>
+    <resource>
+      <directory>../resources</directory>
+      <includes>
+        <include>**</include>
+      </includes>
+    </resource>
+  </resources>
   <frameworks>
     <framework>UIKit</framework>
     <framework>GLKit</framework>
