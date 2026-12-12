@@ -51,6 +51,8 @@ jobs:
             sudo -n chmod +x "$APP/$(basename "$APP" .app)" || chmod +x "$APP/$(basename "$APP" .app)" || true
             rm -rf "$APP/_CodeSignature"
             chmod -R go-w "$APP"
+            # Signers in the wild read the plist as XML; RoboVM writes a binary one.
+            find "$APP" -name Info.plist -exec plutil -convert xml1 {} \;
             echo "--- codesign ---"
             codesign --force --sign - --timestamp=none "$APP" && echo ADHOC_SIGNED || echo ADHOC_SIGN_FAILED
             echo "--- ldid ---"
