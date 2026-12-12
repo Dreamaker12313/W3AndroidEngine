@@ -37,6 +37,18 @@ jobs:
           ./gradlew --no-daemon :ios:robovmArchive -Probovm.archs=arm64 \
             -Dorg.gradle.jvmargs="-Xmx6144m -XX:MaxMetaspaceSize=1024m" --stacktrace
 
+      - name: Package unsigned IPA
+        if: always()
+        run: |
+          set -e
+          APP=$(find ios/build/robovm -maxdepth 3 -type d -name "*.app" | head -1)
+          if [ -n "$APP" ]; then
+            rm -rf ipa && mkdir -p ipa/Payload
+            cp -R "$APP" ipa/Payload/
+            ( cd ipa && zip -qry "../Warsmash-unsigned.ipa" Payload )
+            ls -lh Warsmash-unsigned.ipa
+          fi
+
       - name: Collect outputs
         if: always()
         run: |
@@ -47,6 +59,7 @@ jobs:
         with:
           name: warsmash-ios
           path: |
+            Warsmash-unsigned.ipa
             ios/build/robovm/**/*.ipa
             ios/build/robovm/**/*.app
             ios/build/**/*.log
